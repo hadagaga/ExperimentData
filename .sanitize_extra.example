@@ -1,0 +1,8 @@
+# 站点补充清单模板：复制为 .sanitize_extra 后填入自己的内容（该文件不入库）
+# 一行一个字面量，按子串匹配，大小写敏感
+#
+# internal-project-codename
+# alt-codename
+# platform.example.com
+# 1a2b3c4d
+# s3cr3t-passphrase
