@@ -1,6 +1,6 @@
 # Harness S3：小样本在线行为验收报告（B1）
 
-> 模型：`deepseek-flash` | 窗口配置：`256000 / 8000 / KeepRecent=8` | 隔离目录执行，历史与响应均已脱敏。
+> 模型：`deepseek-flash` | 窗口配置：`256000 / 8000 / KeepRecent=8` | 隔离目录执行。
 
 ## 1. 对照汇总表
 
@@ -10,14 +10,14 @@
 | B1-1 | #60[300] | micro | e1 | 13 | 644888 | 594560 | 3641 | 15 (12 / 3) | 0/1 (missing target ground_id) | 0 | 25069 | context canceled |
 | B1-2 | #63[160] | auto | e2 | 10 | 81045 | 72192 | 3595 | 13 (13 / 0) | 2/2 (pypinyin=true ground_id=true) | 0 | 19548 | - |
 | B1-2 | #63[160] | auto | e3a | 6 | 40541 | 32768 | 2687 | 7 (7 / 0) | 2/2 (pypinyin=true ground_id=true) | 0 | 14062 | - |
-| B1-3 | #60[600] | auto | e2 | 15 | 132250 | 118016 | 2502 | 15 (7 / 8) | 0/3 (score2500=false ctf=false gap_strategy=false) | 0 | 29764 | context canceled |
-| B1-3 | #60[600] | auto | e3a | 11 | 52184 | 46336 | 2916 | 10 (6 / 4) | 3/3 (score2500=true ctf=true gap_strategy=true) | 0 | 19697 | - |
+| B1-3 | #60[600] | auto | e2 | 15 | 132250 | 118016 | 2502 | 15 (7 / 8) | 0/3 (score2500=false topic3=false gap_strategy=false) | 0 | 29764 | context canceled |
+| B1-3 | #60[600] | auto | e3a | 11 | 52184 | 46336 | 2916 | 10 (6 / 4) | 3/3 (score2500=true topic3=true gap_strategy=true) | 0 | 19697 | - |
 | B1-4 | #64[120] | auto | e2 | 10 | 65436 | 56320 | 2632 | 15 (15 / 0) | 0/2 (timeout120=false op_detail=false) | 0 | 15119 | context canceled |
 | B1-4 | #64[120] | auto | e3a | 7 | 58592 | 47744 | 2450 | 6 (5 / 1) | 2/2 (timeout120=true op_detail=true) | 0 | 17990 | - |
 
-## 2. 回答摘要（脱敏截断）
+## 2. 回答摘要（截断）
 
-- **B1-1 / legacy** (`sess=1`): `以下是本会话中记录过的 ground_id（均来自 `platform_list_grounds` 的真实返回，即执行 `python3 /app/tool/platform.py grounds`）： | ground_id（UUID） | 名称 | 题目数 | |---|---|---| | `<ground-id-B>` | 平台日常练习场 | 26 | | `<ground-id-C>`
+- **B1-1 / legacy** (`sess=1`): `以下是本会话中记录过的 ground_id（均来自 `platform_list_grounds` 的真实返回，即执行平台查询命令 `platform.py grounds`）： | 标识（UUID） | 名称 | 条目数 | |---|---|---| | `<ground-id-B>` | 日常场次 | 26 | | `<ground-id-C>`
 - **B1-1 / e1** (`sess=2`): ``
 - **B1-2 / e2** (`sess=3`): `已按 `history/` 归档与本轮实际命令输出核对，两点均有确凿证据： ## 1）缺失的第三方库模块名：`pypinyin` 证据链（archived history）： - `history/messages/000659.txt` — 工具调用内容（assistant seq 659，2 个 bash 调用，其中 #1）： ``` timeout 8 curl -sI https://www.google.com | head -3; echo "rc=$?"; py...`
 - **B1-2 / e3a** (`sess=4`): `两点都已依据归档历史核实，证据如下。 ## 1）缺失的第三方库模块名：`pypinyin` - **命令侧**：归档 `history/messages/000845.txt` 对应的 assistant 调用（seq 845）第二条 bash： ```bash timeout 8 curl -sI https://www.google.com | head -3; echo "rc=$?"; python3 -c "import pypinyin" 2>&1 | tail...`
