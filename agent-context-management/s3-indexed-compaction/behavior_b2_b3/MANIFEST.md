@@ -1,0 +1,25 @@
+# Harness S3：B2/B3/B4 实验控制清单（MANIFEST）
+
+- **协议**：`Harness S3：两级压缩共享索引与语义摘要行为实验协议 v0.1` + `Harness-S3-History-Read-Reuse-Design-v0.1.md`
+- **冻结代码基线**：`0e680c3`（阶段 1–4 均已合入并通过 `go test -race -short ./internal/...` 与 `TestI5_ProductionToolchainRetrievalAndMetrics`）
+- **主模型配置**：`config.toml` -> `deepseek-flash`（`https://api.deepseek.com`，`timeout=600s`）
+- **固定上下文参数**：`ContextWindow = 256000`、`MaxOutputTokens = 8000`、`KeepRecent = 8`；`MicroCompact` 最近 5 条可清调用、短输出 `<= 500B` 保留、滞回与既有阈值均不变（**不修改生产默认 `compaction_mode = "legacy"`**）。
+- **工具与预算控制**：
+  - 工具集：生产 5 工具配置（`Tools=true`）。
+  - 工具调用预算：单次运行最多 **15 次工具调用**；达到第 15 次工具调用后，通过实验录制代理剥离请求中的 `tools` 定义并给出 **固定 1 次无工具收口机会**（所有对照组完全一致；与 B1 直接 `cancel()` 相比，保证预算耗尽时可产出可观测的收口答复）。
+  - 单次运行墙钟超时：`120s`；单条 `exec` 超时：`120s`。
+  - 摘要调用（`e3b` / `e3ab` `ChatMax`）独立计数并单独记账，不挤占续接 LLM 轮次，总耗时与用量计入总成本。
+  - 随机/交错控制：所有用例按预固定交错顺序执行（`rep=1`: 正序，`rep=2`: 轮换，`rep=3`: 逆序；记录具体 `seed`/顺序）。每次运行创建独立 `sessionID` 与独立沙箱工作目录，禁止组间共享可变归档；远端 API 不保证服务端完全确定性。
+- **对照组定义**：
+  - **B2（纯 MicroCompact，固定切点自然触发 Micro、不主动触发 Auto）**：
+    - `M0` (`legacy`)：原 Micro 占位符，无索引，原提示；
+    - `M1` (`e1`)：可恢复裸路径 `history/messages/<id>.txt`，无 `index.jsonl`，无索引系统提示；
+    - `M2` (`e2` + `minimal` 提示)：Micro + Auto 共享 `history/index.jsonl`，系统提示仅告知入口存在；
+    - `M3` (`e2` + `guided` 提示)：同 `M2`，系统提示增加短的 `grep index -> read_file` 指引。
+  - **B3（AutoCompact，使用 B2 选定共享索引与提示，切点处按固定工作视图强制触发一次 Auto）**：
+    - `A0` (`e3a`)：公共历史入口 + 确定性续接元信息 + Tail；
+    - `A1` (`e3b`)：公共历史入口 + 候选工作上下文 LLM 全文摘要（复用 `LLMClientSummarizer` + §4.1 提示词，含 `SummaryWindow` 预算检查与 `E3a` 有界降级） + Tail；
+    - `A2` (`e3ab`，条件性)：仅当 A1 因丢失模板定位线索失败时运行，验证摘要纯增量价值。
+- **B2 初始判定门槛**：`M-C1` 中候选至少 `2/3` 正确完成，较 `M1` 改善完成率或历史读取效率/成本且无事实准确退步；`M3` 若未带来可观察收益则采用更简单的 `M2`。
+- **B3 判定门槛**：遵循 §4.5 预注册规则（硬门槛：引用完整、安全边界、配对合法、不编造 UUID/事实；费用/质量综合权衡）。
+- **DeepSeek 参考单价（仅计费口径说明）**：本仓库 `config.toml` 未提供账户实时单价，若未确认官方 `deepseek-flash` 精确单价则 `total_cost` 留空并完整报告用量向量（`prompt / cached / completion` 分别累计摘要与续接）。

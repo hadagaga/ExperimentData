@@ -1,0 +1,18 @@
+run_id,session_id,cut_idx,variant,probe_id,category,test_pass,retrieval_success,rejected,recall_at_k,exact_value_match,queries_count,candidate_count,retrieved_bytes,retrieved_est_tokens,lookup_ms,note
+s60_c300_e2,60,300,e2,P1-01,P1,true,true,false,1.0000,true,1,0,8107,3190,15.383,
+s61_c250_e2,61,250,e2,P1-02,P1,true,true,false,1.0000,true,1,0,3487,1434,5.939,
+s60_c300_e2,60,300,e2,P2-01,P2,true,true,false,1.0000,true,5,4,8192,2772,38.689,
+s61_c250_e2,61,250,e2,P2-02,P2,true,true,false,1.0000,true,6,7,8192,3290,36.275,
+s60_c300_e2,60,300,e2,P3-01,P3,true,true,false,1.0000,true,2,1,1582,529,38.703,
+s63_c160_e2,63,160,e2,P3-02,P3,true,true,false,1.0000,true,3,2,2096,853,26.904,
+s61_c250_e2,61,250,e2,P4-01,P4,true,true,false,1.0000,true,3,2,255,117,8.820,
+s63_c160_e2,63,160,e2,P4-02,P4,true,true,false,1.0000,true,4,3,2192,738,14.771,
+s64_c120_e2,64,120,e2,P4-03,P4,true,true,false,1.0000,true,3,2,882,305,10.264,
+s60_c600_e2,60,600,e2,P5-01,P5,true,true,false,1.0000,true,2,1,203,93,8.333,
+s61_c500_e2,61,500,e2,P5-02,P5,true,true,false,1.0000,true,5,4,7518,3132,23.612,
+s61_c500_e2,61,500,e2,P6-01,P6,true,true,false,1.0000,true,6,7,8192,3290,33.074,
+s63_c160_e2,63,160,e2,P6-02,P6,true,true,false,1.0000,true,3,14,8192,3305,24.111,
+s63_c160_e2,63,160,e2,P7-01,P7,true,false,false,0.0000,false,1,0,0,0,7.703,
+s64_c120_e2,64,120,e2,P7-02,P7,true,true,false,1.0000,true,3,2,882,305,10.042,
+s60_c300_e2,60,300,e2,P8-01,P8,true,false,false,0.0000,false,1,0,0,0,13.643,
+s60_c300_e2,60,300,e2,P8-02,P8,true,false,true,0.0000,false,1,0,0,0,0.683,禁止跨会话读取其他会话的历史归档目录 history/
